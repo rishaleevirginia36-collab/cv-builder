@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CV Builder Pro with AI Assist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              '50': '#f0f9ff',
+              '100': '#e0f2fe',
+              '200': '#bae6fd',
+              '300': '#7dd3fc',
+              '400': '#38bdf8',
+              '500': '#0ea5e9',
+              '600': '#0284c7',
+              '700': '#0369a1',
+              '800': '#075985',
+              '900': '#0c4a6e',
+            },
+            // Custom colors
+            'castleton-green': '#00563F',
+            'dark-cornflower-blue': '#1E4CB6',
+            'jet': '#343434',
+            'slate-gray': '#708090',
+            'up-maroon': '#7B1113',
+            'cadmium-orange': '#ED872D'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background-color: #f1f5f9; /* slate-100 */
+    }
+    @media print {
+      body { background-color: #fff; }
+      .no-print { display: none !important }
+      .page-container { margin: 0; padding: 0; }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        border-radius: 0;
+        min-height: 297mm; /* Ensure it respects A4 height */
+      }
+      /* Ensure sidebar color doesn't print */
+      .print-bg-transparent {
+        background-color: transparent !important;
+      }
+       /* Ensure text in sidebar is readable when printed */
+      .print-text-black {
+        color: #000 !important;
+      }
+    }
+    input, textarea {
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus, textarea:focus {
+        border-color: #0ea5e9; /* brand-500 */
+        box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.4);
+    }
+    /* A4 size preview */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    /* Color option styles */
+    .color-option {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-block;
+      margin-right: 8px;
+      border: 2px solid transparent;
+    }
+    .color-option.active {
+      border-color: #000;
+    }
+  </style>
+</head>
+<body class="text-gray-800">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    <header class="flex flex-col sm:flex-row items-center justify-between mb-6 pb-4 border-b">
+      <h1 class="text-3xl font-extrabold text-brand-800 mb-2 sm:mb-0">CV Builder Pro</h1>
+      <div class="flex items-center gap-2 no-print">
+        <div class="mr-4">
+          <span class="text-sm font-medium text-gray-600 mr-2">Color:</span>
+          <div class="color-option bg-brand-800 active" data-color="brand-800"></div>
+          <div class="color-option bg-castleton-green" data-color="castleton-green"></div>
+          <div class="color-option bg-dark-cornflower-blue" data-color="dark-cornflower-blue"></div>
+          <div class="color-option bg-jet" data-color="jet"></div>
+          <div class="color-option bg-slate-gray" data-color="slate-gray"></div>
+          <div class="color-option bg-up-maroon" data-color="up-maroon"></div>
+          <div class="color-option bg-cadmium-orange" data-color="cadmium-orange"></div>
+        </div>
+        <button id="aiFill" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold px-4 py-2 rounded-md shadow-sm transition-colors text-sm">AI Fill Example</button>
+        <button id="downloadPdf" class="bg-brand-700 hover:bg-brand-800 text-white font-bold px-4 py-2 rounded-md shadow-sm transition-colors text-sm">Download PDF</button>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <section class="col-span-1 lg:col-span-1 bg-white p-6 rounded-lg shadow-md no-print">
+        <form id="cvForm" class="space-y-6">
+          
+          <div>
+            <h3 class="font-bold text-lg mb-3 border-b pb-2">Personal Details</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-600">Full name</label>
+                <input name="name" class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Jane Doe">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-600">Professional title</label>
+                <input name="title" class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Senior Product Designer">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-600">Profile Photo</label>
+                <input id="photoInput" type="file" accept="image/*" class="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input name="email" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="email@example.com">
+                <input name="phone" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="+1 555 555 5555">
+              </div>
+               <input name="location" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="City, Country">
+              <div>
+                <label class="block text-sm font-medium text-gray-600">Summary / About</label>
+                <textarea name="summary" rows="4" class="mt-1 w-full border border-gray-300 rounded-md px-3 py-2" placeholder="A short, impactful professional summary..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2 border-b pb-2">
+              <h3 class="font-bold text-lg">Work Experience</h3>
+              <button id="addExperience" type="button" class="bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs px-3 py-1 rounded-md transition-colors">+ Add</button>
+            </div>
+            <div id="experiences" class="space-y-3"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2 border-b pb-2">
+              <h3 class="font-bold text-lg">Education</h3>
+              <button id="addEducation" type="button" class="bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs px-3 py-1 rounded-md transition-colors">+ Add</button>
+            </div>
+            <div id="educationList" class="space-y-3"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3 border-b pb-2">
+              <h3 class="font-bold text-lg">Skills</h3>
+            </div>
+            <div class="flex gap-2 mb-3">
+                <input id="skillInput" class="border border-gray-300 rounded-md px-3 py-2 w-full" placeholder="Enter a skill (e.g., JavaScript)">
+                <button id="addSkill" type="button" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold text-sm px-4 rounded-md transition-colors">Add</button>
+            </div>
+            <div id="skillsList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </form>
+      </section>
+
+      <section class="col-span-1 lg:col-span-2 page-container">
+        <div id="preview" class="page bg-white rounded-lg p-0 flex">
+            <aside class="w-1/3 bg-brand-800 text-white p-8 print-bg-transparent print-text-black">
+                <div id="pvPhotoContainer" class="mb-8">
+                    <img id="pvPhoto" src="https://via.placeholder.com/150" class="rounded-full w-36 h-36 mx-auto object-cover border-4 border-white/50">
+                </div>
+                <div id="pvContact" class="space-y-3">
+                    <h4 class="font-bold text-lg uppercase tracking-wider mb-4 border-b border-white/20 pb-2">Contact</h4>
+                    </div>
+                <div class="mt-8">
+                    <h4 class="font-bold text-lg uppercase tracking-wider mb-4 border-b border-white/20 pb-2">Skills</h4>
+                    <div id="pvSkills" class="flex flex-wrap gap-2"></div>
+                </div>
+            </aside>
+
+            <div class="w-2/3 p-8">
+                <header class="text-left mb-8">
+                    <h2 id="pvName" class="text-4xl font-extrabold text-brand-900">Your Name</h2>
+                    <div id="pvTitle" class="text-xl font-medium text-brand-600 mt-1">Professional Title</div>
+                </header>
+
+                <section>
+                    <h4 class="font-bold text-lg uppercase tracking-wider text-brand-700 border-b-2 border-brand-200 pb-1 mb-4">Summary</h4>
+                    <p id="pvSummary" class="text-sm text-gray-600 leading-relaxed">A short summary about you...</p>
+                </section>
+                
+                <section class="mt-8">
+                    <h4 class="font-bold text-lg uppercase tracking-wider text-brand-700 border-b-2 border-brand-200 pb-1 mb-4">Work Experience</h4>
+                    <div id="pvExperiences" class="space-y-5"></div>
+                </section>
+
+                <section class="mt-8">
+                    <h4 class="font-bold text-lg uppercase tracking-wider text-brand-700 border-b-2 border-brand-200 pb-1 mb-4">Education</h4>
+                    <div id="pvEducation" class="space-y-3"></div>
+                </section>
+
+                <footer class="mt-12 text-center text-xs text-gray-400">
+                    Generated with CV Builder Pro
+                </footer>
+            </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="experienceTpl">
+    <div class="exp-entry space-y-2 border border-gray-200 p-3 rounded-md bg-gray-50">
+      <input name="role" placeholder="Job Title" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <input name="company" placeholder="Company" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <input name="period" placeholder="2020 - 2023" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <textarea name="desc" rows="3" placeholder="Describe your role and accomplishments..." class="border-gray-300 rounded-md px-2 py-1 w-full text-sm"></textarea>
+      <button type="button" class="removeExp text-red-500 hover:text-red-700 text-xs font-semibold">Remove</button>
+    </div>
+  </template>
+
+  <template id="educationTpl">
+    <div class="edu-entry space-y-2 border border-gray-200 p-3 rounded-md bg-gray-50">
+      <input name="degree" placeholder="Degree / Certificate" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <input name="school" placeholder="School / Institution" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <input name="year" placeholder="2018 - 2022" class="border-gray-300 rounded-md px-2 py-1 w-full text-sm">
+      <button type="button" class="removeEdu text-red-500 hover:text-red-700 text-xs font-semibold">Remove</button>
+    </div>
+  </template>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    const form = document.getElementById('cvForm');
+    // Preview Elements
+    const pvName = document.getElementById('pvName');
+    const pvTitle = document.getElementById('pvTitle');
+    const pvPhoto = document.getElementById('pvPhoto');
+    const pvContact = document.getElementById('pvContact');
+    const pvSummary = document.getElementById('pvSummary');
+    const pvExperiences = document.getElementById('pvExperiences');
+    const pvEducation = document.getElementById('pvEducation');
+    const pvSkills = document.getElementById('pvSkills');
+    
+    // Form Elements
+    const skillInput = document.getElementById('skillInput');
+    const skillsList = document.getElementById('skillsList');
+    const photoInput = document.getElementById('photoInput');
+
+    // Color options
+    const colorOptions = document.querySelectorAll('.color-option');
+    let currentColor = 'brand-800';
+
+    function updatePreview() {
+      const data = new FormData(form);
+      
+      // Main Content
+      pvName.textContent = data.get('name') || 'Your Name';
+      pvTitle.textContent = data.get('title') || 'Professional Title';
+      pvSummary.textContent = data.get('summary') || 'A short summary about you...';
+      
+      // Sidebar Contact Info
+      pvContact.innerHTML = '';
+      const email = data.get('email');
+      const phone = data.get('phone');
+      const location = data.get('location');
+
+      if (email) {
+          const div = document.createElement('div');
+          div.className = 'flex items-center gap-3 text-sm';
+          div.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> <span class="break-all">${email}</span>`;
+          pvContact.appendChild(div);
+      }
+      if (phone) {
+          const div = document.createElement('div');
+          div.className = 'flex items-center gap-3 text-sm';
+          div.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg> <span class="break-all">${phone}</span>`;
+          pvContact.appendChild(div);
+      }
+      if (location) {
+          const div = document.createElement('div');
+          div.className = 'flex items-center gap-3 text-sm';
+          div.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-70"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> <span class="break-all">${location}</span>`;
+          pvContact.appendChild(div);
+      }
+      
+      // Experiences
+      pvExperiences.innerHTML = '';
+      document.querySelectorAll('#experiences .exp-entry').forEach(exp => {
+        const role = exp.querySelector('[name=role]').value || 'Job Title';
+        const company = exp.querySelector('[name=company]').value || 'Company';
+        const period = exp.querySelector('[name=period]').value || 'Date Range';
+        const desc = exp.querySelector('[name=desc]').value.replace(/\n/g, '<br>') || 'Description of responsibilities and achievements.';
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div class="flex justify-between items-baseline">
+                <h5 class="font-bold text-md text-gray-800">${role}</h5>
+                <div class="font-medium text-xs text-gray-500">${period}</div>
+            </div>
+            <div class="text-sm font-medium text-gray-600 mb-2">${company}</div>
+            <div class="text-sm text-gray-600 leading-relaxed">${desc}</div>
+        `;
+        pvExperiences.appendChild(div);
+      });
+
+      // Education
+      pvEducation.innerHTML = '';
+      document.querySelectorAll('#educationList .edu-entry').forEach(edu => {
+        const degree = edu.querySelector('[name=degree]').value || 'Degree / Certificate';
+        const school = edu.querySelector('[name=school]').value || 'School / Institution';
+        const year = edu.querySelector('[name=year]').value || 'Year';
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div class="flex justify-between items-baseline">
+                <h5 class="font-bold text-md text-gray-800">${degree}</h5>
+                <div class="font-medium text-xs text-gray-500">${year}</div>
+            </div>
+            <div class="text-sm font-medium text-gray-600">${school}</div>
+        `;
+        pvEducation.appendChild(div);
+      });
+
+      // Skills
+      pvSkills.innerHTML = '';
+      document.querySelectorAll('#skillsList .skill-tag').forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'px-3 py-1 bg-brand-700 rounded text-xs font-semibold';
+        span.textContent = tag.dataset.skill;
+        pvSkills.appendChild(span);
+      });
+    }
+    
+    // --- Event Listeners ---
+
+    form.addEventListener('input', updatePreview);
+
+    photoInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pvPhoto.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('addExperience').addEventListener('click', () => {
+      const tpl = document.getElementById('experienceTpl');
+      document.getElementById('experiences').appendChild(tpl.content.cloneNode(true));
+    });
+
+    document.getElementById('addEducation').addEventListener('click', () => {
+      const tpl = document.getElementById('educationTpl');
+      document.getElementById('educationList').appendChild(tpl.content.cloneNode(true));
+    });
+
+    function addSkill() {
+        const skill = skillInput.value.trim();
+        if (skill) {
+            const tag = document.createElement('span');
+            tag.className = 'skill-tag flex items-center gap-2 px-2 py-1 bg-gray-200 rounded text-sm';
+            tag.dataset.skill = skill;
+            tag.innerHTML = `${skill} <button type="button" class="removeSkill font-bold text-red-500 hover:text-red-700">×</button>`;
+            skillsList.appendChild(tag);
+            skillInput.value = '';
+            updatePreview();
+        }
+    }
+
+    document.getElementById('addSkill').addEventListener('click', addSkill);
+    skillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addSkill();
+        }
+    });
+
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('removeExp')) {
+        e.target.closest('.exp-entry').remove();
+      }
+      if (e.target.classList.contains('removeEdu')) {
+        e.target.closest('.edu-entry').remove();
+      }
+      if (e.target.classList.contains('removeSkill')) {
+        e.target.closest('.skill-tag').remove();
+      }
+      updatePreview();
+    });
+
+    document.getElementById('downloadPdf').addEventListener('click', () => {
+      const element = document.getElementById('preview');
+      const opt = {
+        margin:       0,
+        filename:     'cv.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().from(element).set(opt).save();
+    });
+
+    // Color change functionality
+    colorOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        // Remove active class from all options
+        colorOptions.forEach(opt => opt.classList.remove('active'));
+        // Add active class to clicked option
+        option.classList.add('active');
+        
+        // Get the selected color
+        currentColor = option.dataset.color;
+        
+        // Update the UI with the selected color
+        updateColorScheme(currentColor);
+      });
+    });
+
+    function updateColorScheme(color) {
+      // Update header text color
+      document.querySelector('header h1').classList.remove(
+        'text-brand-800', 'text-castleton-green', 'text-dark-cornflower-blue', 
+        'text-jet', 'text-slate-gray', 'text-up-maroon', 'text-cadmium-orange'
+      );
+      document.querySelector('header h1').classList.add(`text-${color}`);
+      
+      // Update buttons
+      const buttons = document.querySelectorAll('#addExperience, #addEducation, #downloadPdf');
+      buttons.forEach(btn => {
+        btn.classList.remove(
+          'bg-brand-500', 'hover:bg-brand-600',
+          'bg-castleton-green', 'hover:bg-castleton-green-700',
+          'bg-dark-cornflower-blue', 'hover:bg-dark-cornflower-blue-700',
+          'bg-jet', 'hover:bg-jet-700',
+          'bg-slate-gray', 'hover:bg-slate-gray-700',
+          'bg-up-maroon', 'hover:bg-up-maroon-700',
+          'bg-cadmium-orange', 'hover:bg-cadmium-orange-700'
+        );
+        
+        // Special handling for brand colors which have different naming
+        if (color === 'brand-800') {
+          btn.classList.add('bg-brand-500', 'hover:bg-brand-600');
+        } else {
+          btn.classList.add(`bg-${color}`, `hover:bg-${color}-700`);
+        }
+      });
+      
+      // Update file input styling
+      const fileInput = document.querySelector('input[type="file"]');
+      fileInput.classList.remove(
+        'file:bg-brand-50', 'file:text-brand-700', 'hover:file:bg-brand-100',
+        'file:bg-castleton-green-50', 'file:text-castleton-green-700', 'hover:file:bg-castleton-green-100',
+        'file:bg-dark-cornflower-blue-50', 'file:text-dark-cornflower-blue-700', 'hover:file:bg-dark-cornflower-blue-100',
+        'file:bg-jet-50', 'file:text-jet-700', 'hover:file:bg-jet-100',
+        'file:bg-slate-gray-50', 'file:text-slate-gray-700', 'hover:file:bg-slate-gray-100',
+        'file:bg-up-maroon-50', 'file:text-up-maroon-700', 'hover:file:bg-up-maroon-100',
+        'file:bg-cadmium-orange-50', 'file:text-cadmium-orange-700', 'hover:file:bg-cadmium-orange-100'
+      );
+      
+      // Special handling for brand colors
+      if (color === 'brand-800') {
+        fileInput.classList.add('file:bg-brand-50', 'file:text-brand-700', 'hover:file:bg-brand-100');
+      } else {
+        fileInput.classList.add(`file:bg-${color}-50`, `file:text-${color}-700`, `hover:file:bg-${color}-100`);
+      }
+      
+      // Update preview sidebar
+      const sidebar = document.querySelector('aside');
+      sidebar.classList.remove(
+        'bg-brand-800', 'bg-castleton-green', 'bg-dark-cornflower-blue', 
+        'bg-jet', 'bg-slate-gray', 'bg-up-maroon', 'bg-cadmium-orange'
+      );
+      sidebar.classList.add(`bg-${color}`);
+      
+      // Update preview name and title colors
+      pvName.classList.remove(
+        'text-brand-900', 'text-castleton-green-900', 'text-dark-cornflower-blue-900', 
+        'text-jet-900', 'text-slate-gray-900', 'text-up-maroon-900', 'text-cadmium-orange-900'
+      );
+      pvName.classList.add(`text-${color}-900`);
+      
+      pvTitle.classList.remove(
+        'text-brand-600', 'text-castleton-green-600', 'text-dark-cornflower-blue-600', 
+        'text-jet-600', 'text-slate-gray-600', 'text-up-maroon-600', 'text-cadmium-orange-600'
+      );
+      pvTitle.classList.add(`text-${color}-600`);
+      
+      // Update section headers
+      const sectionHeaders = document.querySelectorAll('h4');
+      sectionHeaders.forEach(header => {
+        header.classList.remove(
+          'text-brand-700', 'text-castleton-green-700', 'text-dark-cornflower-blue-700', 
+          'text-jet-700', 'text-slate-gray-700', 'text-up-maroon-700', 'text-cadmium-orange-700',
+          'border-brand-200', 'border-castleton-green-200', 'border-dark-cornflower-blue-200', 
+          'border-jet-200', 'border-slate-gray-200', 'border-up-maroon-200', 'border-cadmium-orange-200'
+        );
+        header.classList.add(`text-${color}-700`, `border-${color}-200`);
+      });
+      
+      // Update skill tags
+      const skillTags = document.querySelectorAll('#pvSkills span');
+      skillTags.forEach(tag => {
+        tag.classList.remove(
+          'bg-brand-700', 'bg-castleton-green-700', 'bg-dark-cornflower-blue-700', 
+          'bg-jet-700', 'bg-slate-gray-700', 'bg-up-maroon-700', 'bg-cadmium-orange-700'
+        );
+        tag.classList.add(`bg-${color}-700`);
+      });
+    }
+
+    // --- AI Fill Functionality ---
+    const sampleData = {
+        name: "Alex Morgan",
+        title: "Senior Frontend Developer",
+        email: "alex.morgan@email.com",
+        phone: "+1 (123) 456-7890",
+        location: "San Francisco, CA",
+        summary: "Seasoned Senior Frontend Developer with over 8 years of experience in creating responsive, high-performance web applications. Expert in React, TypeScript, and modern JavaScript frameworks. Passionate about building intuitive user interfaces and collaborating in agile environments to deliver exceptional products.",
+        experiences: [
+            { role: "Senior Frontend Developer", company: "InnovateTech Solutions", period: "2020 - Present", desc: "Led the development of a new client-facing analytics dashboard using React and D3.js, improving data visualization clarity by 40%.\nMentored a team of 4 junior developers, fostering best practices in code quality and testing.\nArchitected and implemented a component library that reduced code duplication by 25% across multiple projects." },
+            { role: "Frontend Developer", company: "Digital Wave Inc.", period: "2017 - 2020", desc: "Developed and maintained user-facing features for a high-traffic e-commerce platform using Vue.js.\nCollaborated with UI/UX designers to translate wireframes into functional, pixel-perfect web pages.\nImproved website performance by optimizing asset loading and implementing lazy loading, resulting in a 30% faster page load time." },
+        ],
+        education: [
+            { degree: "B.S. in Computer Science", school: "University of Technology", year: "2013 - 2017" },
+        ],
+        skills: ["React", "TypeScript", "JavaScript (ES6+)", "Vue.js", "Node.js", "GraphQL", "Webpack", "Jest", "Tailwind CSS", "Figma"]
+    };
+
+    document.getElementById('aiFill').addEventListener('click', () => {
+        // Clear existing dynamic fields
+        document.getElementById('experiences').innerHTML = '';
+        document.getElementById('educationList').innerHTML = '';
+        skillsList.innerHTML = '';
+        
+        // Populate static fields
+        form.querySelector('[name=name]').value = sampleData.name;
+        form.querySelector('[name=title]').value = sampleData.title;
+        form.querySelector('[name=email]').value = sampleData.email;
+        form.querySelector('[name=phone]').value = sampleData.phone;
+        form.querySelector('[name=location]').value = sampleData.location;
+        form.querySelector('[name=summary]').value = sampleData.summary;
+
+        // Populate dynamic fields
+        sampleData.experiences.forEach(exp => {
+            const tpl = document.getElementById('experienceTpl').content.cloneNode(true);
+            tpl.querySelector('[name=role]').value = exp.role;
+            tpl.querySelector('[name=company]').value = exp.company;
+            tpl.querySelector('[name=period]').value = exp.period;
+            tpl.querySelector('[name=desc]').value = exp.desc;
+            document.getElementById('experiences').appendChild(tpl);
+        });
+
+        sampleData.education.forEach(edu => {
+            const tpl = document.getElementById('educationTpl').content.cloneNode(true);
+            tpl.querySelector('[name=degree]').value = edu.degree;
+            tpl.querySelector('[name=school]').value = edu.school;
+            tpl.querySelector('[name=year]').value = edu.year;
+            document.getElementById('educationList').appendChild(tpl);
+        });
+
+        sampleData.skills.forEach(skill => {
+            skillInput.value = skill;
+            addSkill();
+        });
+
+        updatePreview();
+    });
+
+    // Initial render
+    updatePreview();
+  </script>
+</body>
+</html>
